@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><link rel="icon" href="data:,"><meta charset="utf-8"><title>Portes du Soleil ski guide</title>
+<meta name="claude:search" content="An interactive 3D piste map and ski planner for the Portes du Soleil. Opens on a full-screen winter map of pistes and lifts with a lift queue view by date and hour. Other sections recommend pistes with estimated star ratings and 20 ski days by level, and let a skier tick off pistes to track their own progress. Also known as a ski resort map, piste collector or ski itinerary app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="lib/maplibre-gl.css"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="plan/plan-ui.css"></head>
+<body data-size="both">
+<header><h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 12 8l6 10 3.5-5L30 26z"/></svg>Portes du Soleil</h1><button id="about">About</button><claude-share></claude-share></header>
+<nav aria-label="Sections">
+<a href="#map" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 9 6l4 7 3-4 6 11z"/></svg>Map</a>
+<a href="#pistes" data-tab="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg>Recommended</a>
+<a href="#done" data-tab="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l3 3 5-6"/></svg>Where I've been</a>
+<a href="#weather" data-tab="weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17M9 3.500l3 3 3-3M9 20.500l3-3 3 3"/></svg>Weather</a>
+</nav>
+<main>
+<section id="mapwrap" aria-label="3D map"><div id="map"></div>
+<div id="tools"><button id="t3d" aria-pressed="true">3D</button><button id="tf" aria-pressed="false">Food and shops</button><button id="tq" aria-pressed="false">Lift queues</button><button id="toff" aria-pressed="false">Off piste</button><button id="whole">Reset view</button></div>
+<div id="offwarn" hidden><b>Off piste lines are for reference only.</b> They may cross avalanche terrain and glaciers or cliffs may not be shown. Read today's bulletin for <a href="https://meteofrance.com/meteo-montagne">France</a> or <a href="https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/">Switzerland</a>, and go with local advice or a guide.</div>
+<div id="hero"></div><div id="key"></div><p id="load" role="status">Loading the terrain</p></section>
+<section id="panel" aria-label="Details"><div id="sizes" role="group" aria-label="Screen split"><button data-size="map">Map</button><button data-size="both">Both</button><button data-size="list">List</button></div><div id="view" tabindex="-1"></div></section>
+</main>
+<div id="toast" role="status"></div>
+<dialog id="info"><h2>About this guide</h2>
+<p>Made for friends skiing the Portes du Soleil. It is not an official resort app and shows nothing live. Check opening, weather and avalanche risk with the resorts on the day.</p>
+<h3>What is measured and what is estimated</h3>
+<ul><li><b>Pistes and lifts</b> come from volunteers' mapping. It holds 345 named pistes; the resorts publish 286 to 307, counted differently.</li>
+<li><b>Star ratings</b> are estimates. Views come from terrain (what you could see from the run), variety from length, gradient and bends. Grooming is rated for only a few pistes because little is published.</li>
+<li><b>Lift queues</b> are estimates for 102 main lifts, from each lift's role, time of day, school holidays and visitor reports. None has been checked against real waits. One level apart may mean nothing.</li>
+<li><b>Food and shops</b> were chosen by how many ski guides name them, or by services listed. They were checked on 26 December 2026 and opening can change.</li>
+<li><b>Route and day times</b> are estimates. Links between lifts and pistes are worked out from the map.</li></ul>
+<h3>Where you have been</h3><p id="where"></p>
+<h3>Credits</h3>
+<p>Pistes, lifts, places and routes derived from them: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, via <a href="https://openskimap.org">OpenSkiMap</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database Licence</a>. Ski touring routes: © <a href="https://www.swisstopo.admin.ch">swisstopo</a> with the Swiss Alpine Club; <a href="https://www.camptocamp.org">Camptocamp.org</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>. Terrain: <a href="https://mapterhorn.com/attribution">Mapterhorn</a>, from open national elevation data including swisstopo and IGN. Map software: MapLibre.</p>
+<button class="go" id="shut">Close</button></dialog>
+<script src="lib/maplibre-gl.js"></script><script src="plan/plan-engine.js"></script><script src="plan/plan-ui.js"></script><script src="app.js"></script></body></html>

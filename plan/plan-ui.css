@@ -1,0 +1,49 @@
+/* Plan my day. Everything sits under .pds-plan and uses the app's variables. */
+.pds-plan{font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;color:var(--ink);max-width:560px}
+.pds-plan *{box-sizing:border-box}
+.pds-plan h2{font:600 34px/1.08 var(--head);letter-spacing:-.03em;margin:0 0 8px;outline:0;text-wrap:balance}
+.pds-plan h3{font:600 20px/1.15 var(--head);letter-spacing:-.02em;margin:28px 0 6px}
+.pds-plan p{margin:0 0 10px}
+.pds-plan .pp-s{font-size:14px;color:var(--soft)}
+.pds-plan fieldset{border:0;margin:22px 0 0;padding:0;min-width:0}
+.pds-plan legend,.pds-plan .pp-l{font-weight:600;font-size:15px;padding:0;margin:0 0 8px;display:block}
+.pds-plan select,.pds-plan input[type=date]{font:500 16px/1.2 Inter,-apple-system,system-ui,sans-serif;width:100%;min-height:48px;padding:8px 14px;border-radius:14px;border:1px solid light-dark(#868e95,#757f88);background:var(--bg);color:var(--ink)}
+.pds-plan button{font:500 15px/1.25 Inter,-apple-system,system-ui,sans-serif;min-height:48px;padding:8px 18px;border-radius:24px;border:1px solid transparent;background:var(--pan);color:var(--ink);cursor:pointer}
+.pds-plan button.pp-go{background:var(--ctl);color:var(--onctl);font-weight:600;font-size:17px;width:100%;min-height:54px;border-radius:27px}
+.pds-plan :focus-visible{outline:3px solid light-dark(#0a6cff,#6fb0ff);outline-offset:2px}
+.pds-plan .pp-opts{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.pds-plan .pp-opts label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px 8px;border-radius:14px;background:var(--pan);font-weight:500;font-size:15px;line-height:1.2;cursor:pointer}
+.pds-plan .pp-opts input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pds-plan .pp-opts label:has(:checked){background:var(--ctl);color:var(--onctl);font-weight:600}
+.pds-plan .pp-opts label:has(:focus-visible){outline:3px solid light-dark(#0a6cff,#6fb0ff);outline-offset:2px}
+.pds-plan .pp-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pds-plan .pp-hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+.pds-plan details{border-top:1px solid var(--line);margin-top:24px}
+.pds-plan summary{min-height:52px;padding:14px 0;font-weight:600;cursor:pointer}
+.pds-plan .pp-check{display:flex;gap:12px;align-items:center;min-height:48px;margin-top:8px;cursor:pointer}
+.pds-plan .pp-check input{width:24px;height:24px;margin:0;accent-color:var(--ctl);flex:none}
+.pds-plan .pp-foot{position:sticky;bottom:-32px;background:var(--bg);padding:12px 0 32px;margin-top:8px;z-index:1}
+.pds-plan .pp-foot p{margin:8px 0 0;text-align:center}
+.pds-plan .pp-bar{height:8px;border-radius:4px;background:var(--pan);overflow:hidden;margin:18px 0}.pds-plan .pp-bar i{display:block;height:100%;width:0;background:var(--ctl);border-radius:4px}
+.pds-plan .pp-back{background:none;padding:0;text-decoration:underline;text-underline-offset:3px;margin:-10px 0 4px}
+.pds-plan dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.pds-plan dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.pds-plan dd{margin:0;font:600 30px/1.1 var(--head);letter-spacing:-.03em}.pds-plan dt{font-size:14px;color:var(--soft);margin-top:2px;line-height:1.3}
+.pds-plan .pp-turn{background:var(--ctl);color:var(--onctl);border-radius:18px;padding:16px 18px;margin:14px 0}.pds-plan .pp-turn b{display:block;font:600 22px/1.15 var(--head);letter-spacing:-.02em;margin-bottom:4px}.pds-plan .pp-turn span{font-size:14px}
+.pds-plan .pp-note{background:var(--pan);border-radius:16px;padding:14px 16px;font-size:14px;margin:14px 0}.pds-plan .pp-note p:last-child{margin:0}
+.pds-plan .pp-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.pds-plan ol,.pds-plan ul{list-style:none;margin:0;padding:0}
+.pds-plan ol>li{border-top:1px solid var(--line);padding:6px 0 12px}
+.pds-plan button.pp-lift{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:10px;align-items:center;width:calc(100% + 16px);margin:0 -8px;padding:8px;border-radius:12px;background:none;text-align:left;font-weight:400;font-size:16px}
+.pds-plan button.pp-lift:hover{background:var(--pan)}
+.pds-plan .pp-lift b{font-weight:600;display:block}.pds-plan .pp-lift small,.pds-plan ul small{font-size:14px;color:var(--soft)}
+.pds-plan .pp-t{font-variant-numeric:tabular-nums;font-size:15px;font-weight:500}
+.pds-plan .pp-lv{border-radius:14px;padding:4px 10px;font-weight:600;font-size:13px;line-height:1.3;white-space:nowrap}
+.pds-plan .pp-lv.none{background:none;color:var(--soft);font-weight:500;padding:4px 0}
+.pds-plan ol ul{padding-left:60px;font-size:15px}
+.pds-plan ol ul li{display:flex;gap:8px;align-items:baseline;padding:3px 0}.pds-plan ol ul li>span:not(.pp-new){flex:1;min-width:0}
+.pds-plan .pp-g{width:14px;height:14px;flex:none;align-self:center}.pds-plan .pp-g *{stroke:light-dark(transparent,#fff);stroke-width:1}
+.pds-plan .pp-new{background:var(--rt);color:light-dark(#fff,#14191d);border-radius:10px;padding:1px 8px;font-size:13px;font-weight:600}
+.pds-plan .pp-lunch{padding:12px 0 12px 60px}.pds-plan .pp-lunch b{font-weight:600}
+.pds-plan .pp-alt{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;text-align:left;border-radius:16px;padding:12px 16px}.pds-plan .pp-alt b{font-weight:600;display:block}
+.pds-plan .pp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
