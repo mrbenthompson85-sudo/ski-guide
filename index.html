@@ -16,7 +16,9 @@
 <section id="mapwrap" aria-label="3D map"><div id="map"></div>
 <div id="tools"><button id="t3d" aria-pressed="true">3D</button><button id="tf" aria-pressed="false">Food and shops</button><button id="tq" aria-pressed="false">Lift queues</button><button id="toff" aria-pressed="false">Off piste</button><button id="whole">Reset view</button></div>
 <div id="offwarn" hidden><b>Off piste lines are for reference only.</b> They may cross avalanche terrain and glaciers or cliffs may not be shown. Read today's bulletin for <a href="https://meteofrance.com/meteo-montagne">France</a> or <a href="https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/">Switzerland</a>, and go with local advice or a guide.</div>
-<div id="hero"></div><div id="key"></div><p id="load" role="status">Loading the terrain</p></section>
+<div id="hero"></div><div id="key"></div><button id="flygo" class="go" hidden>Fly my day</button>
+<div id="fly" role="group" aria-label="Fly along the route" hidden><div class="fh"><p id="flyname" aria-live="polite"></p><p id="flysub" class="small"></p></div><button id="flyend">Close</button><input type="range" id="flypos" min="0" max="1000" value="0" aria-label="Position on the route"><div class="fb"><button id="flyprev" aria-label="Previous step">‹</button><button id="flyplay" class="go" aria-label="Play">▶</button><button id="flynext" aria-label="Next step">›</button><button id="flyx" aria-label="Speed">1×</button></div></div>
+<p id="load" role="status">Loading the terrain</p></section>
 <section id="panel" aria-label="Details"><div id="sizes" role="group" aria-label="Screen split"><button data-size="map">Map</button><button data-size="both">Both</button><button data-size="list">List</button></div><div id="view" tabindex="-1"></div></section>
 </main>
 <div id="toast" role="status"></div>

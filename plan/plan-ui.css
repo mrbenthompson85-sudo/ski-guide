@@ -32,6 +32,7 @@
 .pds-plan .pp-turn{background:var(--ctl);color:var(--onctl);border-radius:18px;padding:16px 18px;margin:14px 0}.pds-plan .pp-turn b{display:block;font:600 22px/1.15 var(--head);letter-spacing:-.02em;margin-bottom:4px}.pds-plan .pp-turn span{font-size:14px}
 .pds-plan .pp-note{background:var(--pan);border-radius:16px;padding:14px 16px;font-size:14px;margin:14px 0}.pds-plan .pp-note p:last-child{margin:0}
 .pds-plan .pp-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.pds-plan .pp-acts .pp-go{grid-column:1/-1}
 .pds-plan ol,.pds-plan ul{list-style:none;margin:0;padding:0}
 .pds-plan ol>li{border-top:1px solid var(--line);padding:6px 0 12px}
 .pds-plan button.pp-lift{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:10px;align-items:center;width:calc(100% + 16px);margin:0 -8px;padding:8px;border-radius:12px;background:none;text-align:left;font-weight:400;font-size:16px}

@@ -18,7 +18,7 @@
     function tomorrow() { var d = now(); d.setDate(d.getDate() + 1); return iso(d); }
     function mins() { var d = now(); return d.getHours() * 60 + d.getMinutes(); }
     var late = mins() > 810;                                /* after 13:30 there is little of today left to plan */
-    var set = Object.assign({ start: 'avoriaz', level: 'intermediate', from: 555, to: 975, prefer: 'new', lunch: 45, noDrags: false }, o.settings || {});
+    var set = Object.assign({ start: 'avoriaz', level: 'intermediate', speed: 'normal', from: 555, to: 975, prefer: 'new', lunch: 45, noDrags: false }, o.settings || {});
     var day = late ? 'tomorrow' : 'today', date = null;
     function theDate() { return day === 'today' ? today() : day === 'tomorrow' ? tomorrow() : date || tomorrow(); }
     function progress() { return (o.getProgress && o.getProgress()) || {}; }
@@ -38,6 +38,7 @@
       el.innerHTML = '<h2 tabindex="-1">Plan my day</h2><p class="pp-s">One route there and back, ' + (tracked() ? 'favouring pistes you haven’t skied' : 'with as much variety as your day allows') + ' and avoiding the lifts most likely to be busy.</p>' +
         '<form novalidate><fieldset><label class="pp-l" for="pp-start">Start and finish</label><select id="pp-start" name="start">' + eng.starts.slice().sort(function (a, b) { return a.label.localeCompare(b.label, 'fr'); }).map(function (s) { return '<option value="' + s.id + '"' + (s.id === set.start ? ' selected' : '') + '>' + esc(s.label) + '</option>'; }).join('') + '</select></fieldset>' +
         '<fieldset><legend>Level</legend>' + radios('level', Object.keys(eng.levels).map(function (k) { return [k, eng.levels[k].label]; }), set.level, 2) + '<p class="pp-hint" id="pp-lh">' + esc(eng.levels[set.level].limit) + '. Go by the least confident skier in your group.</p></fieldset>' +
+        '<fieldset><legend>Group speed</legend>' + radios('speed', Object.keys(eng.speeds).map(function (k) { return [k, eng.speeds[k].label]; }), set.speed, 3) + '<p class="pp-hint" id="pp-sh">' + esc(eng.speeds[set.speed].hint) + '</p></fieldset>' +
         '<fieldset><legend>Day</legend>' + radios('day', [['today', 'Today'], ['tomorrow', 'Tomorrow'], ['date', 'Other']], day, 3) + '<div id="pp-dw"' + (day === 'date' ? '' : ' hidden') + ' style="margin-top:8px"><input type="date" id="pp-date" aria-label="Date" min="' + today() + '" max="' + final + '" value="' + theDate() + '"></div><p class="pp-hint" id="pp-dh">' + esc(dayHint()) + '</p></fieldset>' +
         '<fieldset><div class="pp-two"><div><label class="pp-l" for="pp-from">Start at</label><select id="pp-from">' + times(Math.min(earliest(), 900), 900, set.from) + '</select></div><div><label class="pp-l" for="pp-to">Back by</label><select id="pp-to">' + times(Math.min(set.from + 90, 1005), 1005, set.to) + '</select></div></div></fieldset>' +
         '<fieldset><legend>What matters most</legend>' + radios('prefer', [['new', tracked() ? 'New pistes' : 'Variety'], ['quiet', 'Quiet lifts'], ['views', 'Views']], set.prefer, 3) + '</fieldset>' +
@@ -54,8 +55,9 @@
       var t = e.target, v = t.value, k = (t.name || '').replace('pp-', '');
       if (t.id === 'pp-start') set.start = v; else if (t.id === 'pp-from') set.from = +v; else if (t.id === 'pp-to') set.to = +v;
       else if (t.id === 'pp-drags') set.noDrags = t.checked; else if (t.id === 'pp-date') date = v || null;
-      else if (k === 'day') { day = v; if (v === 'date' && !date) date = tomorrow(); } else if (k === 'lunch') set.lunch = +v; else if (k === 'level' || k === 'prefer') set[k] = v; else return;
+      else if (k === 'day') { day = v; if (v === 'date' && !date) date = tomorrow(); } else if (k === 'lunch') set.lunch = +v; else if (k === 'level' || k === 'speed' || k === 'prefer') set[k] = v; else return;
       avoid = {}; if (o.onSettings) o.onSettings(Object.assign({}, set));
+      if (k === 'speed') el.querySelector('#pp-sh').textContent = eng.speeds[v].hint;
       if (k === 'level') el.querySelector('#pp-lh').textContent = eng.levels[v].limit + '. Go by the least confident skier in your group.';
       if (k === 'day' || t.id === 'pp-date' || t.id === 'pp-from') {
         fixTimes();
@@ -88,11 +90,11 @@
       if (r.drag_lifts) warn.push(count(r.drag_lifts, 'ride is', 'rides are') + ' on drag lifts or T-bars.'); if (r.ungraded) warn.push('Part of this route has no grade in the map data.');
       if (Object.keys(areas).length > 1) warn.push('It crosses into other resorts, so check that your lift pass covers them.');
       if (r.level === 'expert') warn.push('Marked pistes only. No off piste is included.'); if (r.level === 'beginner') warn.push('Pistes whose grade is disputed are left out.');
-      el.innerHTML = '<button type="button" class="pp-back" data-do="form">Change plan</button><h2 tabindex="-1">' + esc(r.start_resort) + '</h2><p class="pp-s">' + esc(longDay(r.date)) + ', ' + esc(eng.levels[r.level].label.toLowerCase()) + ', starting ' + r.start_time + '</p>' +
+      el.innerHTML = '<button type="button" class="pp-back" data-do="form">Change plan</button><h2 tabindex="-1">' + esc(r.start_resort) + '</h2><p class="pp-s">' + esc(longDay(r.date)) + ', ' + esc(eng.levels[r.level].label.toLowerCase()) + ', ' + esc(eng.speeds[r.speed].label.toLowerCase()) + ' speed, starting ' + r.start_time + '</p>' +
         '<dl><div><dt>' + (has ? (n === 1 ? 'new piste' : 'new pistes') : (n === 1 ? 'piste' : 'pistes')) + '</dt><dd>' + n + '</dd></div><div><dt>km of skiing</dt><dd>' + r.km + '</dd></div><div><dt>back, estimated</dt><dd>' + r.finish_time + '</dd></div></dl>' +
         (tb ? '<div class="pp-turn"><b>Be at ' + esc(tb.lift || 'the last lift') + ' by ' + tb.latest + '</b><span>You need this lift to get home. The plan has you there at ' + tb.planned + '. ' + (tb.last_ride_seen ? 'This keeps 15 minutes before the last ride listed by the resort.' : 'Its closing time is a guess, so check it on the day.') + '</span></div>' : '<div class="pp-turn"><b>You can ski home from every lift on this route</b><span>No last lift to catch, but leave before the pistes close.</span></div>') +
         '<div class="pp-note"><p><b>Check what’s open first.</b> This plan can’t see closed lifts or pistes. Times and queues are estimates.</p>' + (warn.length ? '<p>' + warn.join(' ') + '</p>' : '') + '</div>' +
-        '<div class="pp-acts"><button type="button" data-do="again">Try another route</button><button type="button" data-do="whole">Whole route on map</button></div>' +
+        '<div class="pp-acts">' + (o.onFly ? '<button type="button" class="pp-go" data-do="fly">Fly my day</button>' : '') + '<button type="button" data-do="again">Try another route</button><button type="button" data-do="whole">Whole route on map</button></div>' +
         '<h3>Your route</h3><p class="pp-s">' + count(r.lift_rides, 'lift ride', 'lift rides') + ', ' + r.descent_m.toLocaleString('en-GB') + ' m of descent. The number by each lift is its estimated queue, 1 to 5.</p><ol>' + li + '</ol><p class="pp-s">' + r.finish_time + ' Back at ' + esc(r.start_resort) + '</p>';
       el.querySelector('h2').focus(); if (el.scrollIntoView && el.parentNode) el.parentNode.scrollTop = 0; if (o.onShow) o.onShow(r);
     }
@@ -110,6 +112,7 @@
       var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
       if (d.do === 'form') { if (stop) { stop(); stop = null; } form(true); if (o.onHide) o.onHide(); }
       else if (d.do === 'again') { lastPlan.new_piste_ids.forEach(function (p) { avoid[p] = 1; }); work(); }
+      else if (d.do === 'fly' && o.onFly) o.onFly(lastPlan);
       else if (d.do === 'whole' && o.onShow) o.onShow(lastPlan);
       else if (d.start) { set.start = d.start; if (o.onSettings) o.onSettings(Object.assign({}, set)); work(); }
       else if (d.step && o.onStep) o.onStep(lastPlan.steps[+d.step], +d.step, lastPlan);

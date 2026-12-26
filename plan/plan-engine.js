@@ -10,12 +10,18 @@
   var LEVELS = {
     beginner:     { cap: 1, speed: [4, 3.5, 2.5, 2], pace: 2.6, faff: 240, like: [1, 1, 1, 1], val: [1, 1, 0, 0], tiny: 0.25, label: 'Beginner', limit: 'Green and blue pistes only' },
     intermediate: { cap: 2, speed: [5, 6, 5, 3], pace: 1.7, faff: 150, like: [1, 1, 1.1, 1], val: [0.6, 1, 1, 0], tiny: 0.7, label: 'Intermediate', limit: 'Up to red' },
-    advanced:     { cap: 2, speed: [6, 8, 7, 4.5], pace: 1.5, faff: 120, like: [1.4, 1.15, 0.85, 1], val: [0.35, 0.65, 1.2, 0], tiny: 0.8, label: 'Advanced', limit: 'Up to red, at a quicker pace' },
+    advanced:     { cap: 2, speed: [6, 8, 7, 4.5], pace: 1.5, faff: 120, like: [1.4, 1.15, 0.85, 1], val: [0.35, 0.65, 1.2, 0], tiny: 0.8, label: 'Advanced', limit: 'Up to red, favouring reds' },
     expert:       { cap: 3, speed: [6, 9, 8, 5], pace: 1.5, faff: 120, like: [1.6, 1.3, 0.95, 0.75], val: [0.25, 0.45, 0.95, 1.6], tiny: 0.8, label: 'Expert', limit: 'Includes black' }
   };
   /* Guessed wait in minutes for busyness 1 to 5. 4 minutes where there is no estimate, as in the itineraries. */
   var WAIT = [4, 2, 4, 7, 13, 20];
-  var BREATHER = 1;             /* extra minute per lift for stops, photos and waiting for each other */
+  /* How fast the group moves, separate from ability. ski: share of normal skiing time. stop: minutes per lift for
+     regrouping, photos and rests. Guesses. It never changes which grades are allowed or the time kept before last lifts. */
+  var SPEEDS = {
+    chill:  { ski: 1.4, stop: 4, label: 'Chill', hint: 'Plenty of stops and time to regroup' },
+    normal: { ski: 1, stop: 1, label: 'Normal', hint: 'Steady, with short stops' },
+    fast:   { ski: 0.8, stop: 0, label: 'Fast', hint: 'Few stops, straight back to the lift' }
+  };
   var PREFER = {
     new:   { fresh: 1, busy: 0.12, views: 0.08 },
     quiet: { fresh: 0.75, busy: 0.6, views: 0.08 },
@@ -75,8 +81,8 @@
 
     /* one plan, start to finish. Yields its progress (0 to 1) so a page can stay responsive. */
     function* search(o) {
-      var start = D.starts.filter(function (s) { return s.id === o.start; })[0], lv = LEVELS[o.level], w = PREFER[o.prefer || 'new'];
-      if (!start || !lv || !w) throw new Error('Unknown start, level or preference');
+      var start = D.starts.filter(function (s) { return s.id === o.start; })[0], lv = LEVELS[o.level], w = PREFER[o.prefer || 'new'], sp = SPEEDS[o.speed || 'normal'];
+      if (!start || !lv || !w || !sp) throw new Error('Unknown start, level, preference or speed');
       var prog = o.progress || {}, avoid = o.avoid || {}, day = dayType(o.date), dt = D.day_types.indexOf(day.key);
       var T0 = o.from, T1 = o.to, lunch = o.lunch == null ? 45 : o.lunch;
       if (lunch && !(T0 < 720 && T1 - T0 > 240 && T1 >= 840)) lunch = 0;
@@ -111,11 +117,11 @@
       E.forEach(function (e) {
         if (!usable(e)) return; ok[e.x] = 1;
         var sec;
-        if (e.k === PISTE) { var c = D.segments[e.r][2]; sec = e.m / (e.back ? 1 : lv.speed[c == null ? 2 : RANK[c]]) * lv.pace; }
-        else if (e.k === LINK) sec = e.m / 1.5 * lv.pace;
+        if (e.k === PISTE) { var c = D.segments[e.r][2]; sec = e.m / (e.back ? 1 : lv.speed[c == null ? 2 : RANK[c]]) * lv.pace * sp.ski; }
+        else if (e.k === LINK) sec = e.m / 1.5 * lv.pace * sp.ski;
         else if (e.k === JOIN) sec = e.m;
         else if (e.k === WALK) sec = e.s + 300;
-        else sec = D.lifts[e.r].sec + lv.faff + BREATHER * 60;        /* the queue is added by hour */
+        else sec = D.lifts[e.r].sec + lv.faff + sp.stop * 60;        /* the queue is added by hour */
         mins[e.x] = sec / 60;
       });
 
@@ -302,7 +308,7 @@
           turn = { lift: y.name, lift_id: y.lift_id, planned: y.arrive, latest: clock(Math.floor((y.last_ride - DEADLINE) / 5) * 5), last_ride_seen: y.last_ride_seen };
         });
         var fresh = Object.keys(first), part = Object.keys(s.met).filter(function (p) { return !first[p] && prog[p] !== 'skied' && s.met[p] >= 0.15 * D.pistes[p][3]; });
-        return { ok: true, id: 'plan', title: 'Your day from ' + start.label, start_resort: start.label, level: o.level, basis: 'estimated', date: o.date, day: day,
+        return { ok: true, id: 'plan', title: 'Your day from ' + start.label, start_resort: start.label, level: o.level, speed: o.speed || 'normal', basis: 'estimated', date: o.date, day: day,
           start_time: clock(T0), finish_time: clock(s.t), total_minutes: Math.round(s.t - T0), km: Math.round(km / 100) / 10, km_by_colour: byGrade, descent_m: Math.round(down / 10) * 10,
           lift_rides: rides, drag_lifts: drags, ungraded: ungraded, lunch_included: res.some(function (r) { return r.kind === 'break'; }), new_piste_ids: fresh, partly_piste_ids: part, busy_lifts: busy, turn_back: turn,
           far: Math.max.apply(null, res.filter(function (r) { return r.coordinates; }).map(function (r) { var c = r.coordinates[0], h = D.nodes[start.node]; return Math.round(Math.sqrt(Math.pow((c[0] * 1e5 - h[0]) * 0.77, 2) + Math.pow((c[1] * 1e5 - h[1]) * 1.111, 2)) / 100) / 10; })),
@@ -331,7 +337,7 @@
       var a = D.starts.filter(function (s) { return s.id === id; })[0];
       return D.starts.filter(function (s) { return s.id !== id; }).map(function (s) { return { id: s.id, label: s.label, d: dist(s.node, a.node) }; }).sort(function (x, y) { return x.d - y.d; });
     }
-    return { plan: plan, planAsync: planAsync, near: near, starts: D.starts, levels: LEVELS, pistes: D.pistes, dayType: dayType, attribution: D.attribution, busyLevels: D.levels };
+    return { plan: plan, planAsync: planAsync, near: near, starts: D.starts, levels: LEVELS, speeds: SPEEDS, pistes: D.pistes, dayType: dayType, attribution: D.attribution, busyLevels: D.levels };
   }
   function clock(t) { t = Math.round(t / 5) * 5; return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
   Engine.clock = clock;
