@@ -1,0 +1,9 @@
+node_modules/
+www/
+*.keystore
+*.jks
+key.properties
+*.p8
+*.p12
+*.mobileprovision
+.DS_Store

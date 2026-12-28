@@ -1,0 +1,87 @@
+name: Phone apps
+# Builds the Android and iPhone apps around the live friends' site, starts each one, and keeps a picture of it.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['app/**', '.github/workflows/phone-apps.yml']
+permissions:
+  contents: read
+concurrency:
+  group: phone-apps-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: app
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+      - run: node scripts/www.mjs
+      - uses: actions/upload-artifact@v4
+        with: { name: www, path: app/www, retention-days: 3 }
+  android:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { name: www, path: app/www }
+      - run: npx cap sync android
+      - run: ./gradlew --no-daemon assembleDebug bundleRelease
+        working-directory: app/android
+      - run: ls -l android/app/build/outputs/apk/debug android/app/build/outputs/bundle/release
+      - uses: actions/upload-artifact@v4
+        with: { name: android-test-app, path: app/android/app/build/outputs/apk/debug/app-debug.apk, retention-days: 14 }
+      - name: Start it in an Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK=$ANDROID_HOME; export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+          IMAGE='system-images;android-35;google_apis;x86_64'
+          yes | sdkmanager --install emulator platform-tools "$IMAGE" > /dev/null
+          echo no | avdmanager create avd -n phone -k "$IMAGE" -d pixel_7
+          emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > /tmp/emulator.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          adb install android/app/build/outputs/apk/debug/app-debug.apk
+          adb shell am start -W -n com.pistachiooutdoor.app/.MainActivity
+          sleep 60
+          adb exec-out screencap -p > /tmp/android.png
+          adb logcat -d | grep -iE 'Capacitor|chromium.*(Uncaught|Error)' | tail -40 || true
+          adb shell pidof com.pistachiooutdoor.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-picture, path: /tmp/android.png, retention-days: 14 }
+  iphone:
+    needs: web
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { name: www, path: app/www }
+      - run: npx cap sync ios
+      - run: xcodebuild -version
+      - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: Start it in an iPhone simulator
+        run: |
+          ID=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const l=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([,v])=>v).filter(x=>x.name.startsWith("iPhone"));console.log(l.at(-1).udid)')
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" /tmp/build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$ID" com.pistachiooutdoor.app
+          sleep 60
+          xcrun simctl io "$ID" screenshot /tmp/iphone.png
+          xcrun simctl spawn "$ID" launchctl list | grep pistachiooutdoor
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone-picture, path: /tmp/iphone.png, retention-days: 14 }
