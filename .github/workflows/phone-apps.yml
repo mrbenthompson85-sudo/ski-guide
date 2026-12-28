@@ -55,12 +55,14 @@ jobs:
           adb exec-out screencap -p > /tmp/android.png
           adb logcat -d | grep -iE 'Capacitor|chromium.*(Uncaught|Error)' | tail -40 || true
           adb shell pidof com.pistachiooutdoor.app
+      - name: Print a small copy of the picture in the log
+        run: python3 -m pip install -q --break-system-packages pillow && python3 -c "from PIL import Image; Image.open('/tmp/android.png').convert('RGB').resize((480, 1067)).save('/tmp/small.jpg', quality=70)" && echo PICTURE-START && base64 -w 200 /tmp/small.jpg && echo PICTURE-END
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-picture, path: /tmp/android.png, retention-days: 14 }
   iphone:
     needs: web
-    runs-on: macos-latest
+    runs-on: macos-26-intel  # the Arm machines had long queues; both have Xcode 26
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -80,6 +82,8 @@ jobs:
           sleep 60
           xcrun simctl io "$ID" screenshot /tmp/iphone.png
           xcrun simctl spawn "$ID" launchctl list | grep pistachiooutdoor
+      - name: Print a small copy of the picture in the log
+        run: sips -s format jpeg -s formatOptions 70 --resampleWidth 480 /tmp/iphone.png --out /tmp/small.jpg && echo PICTURE-START && base64 -b 200 -i /tmp/small.jpg && echo PICTURE-END
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: iphone-picture, path: /tmp/iphone.png, retention-days: 14 }
