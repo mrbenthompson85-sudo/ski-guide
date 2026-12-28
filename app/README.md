@@ -14,3 +14,6 @@ The friends' site (https://pds-ski-guide.lovable.app) inside an app, made with C
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` | an upload key with the alias `upload`, made with Java's keytool |
 
 No Mac is needed: GitHub builds the iPhone app on one of its own.
+
+## Order of a release
+Publish the friends' site first, then build here: the apps carry the site as it is at that moment. People get later changes to the site only with a new version of the app.
