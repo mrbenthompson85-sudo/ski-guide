@@ -62,7 +62,7 @@ jobs:
         with: { name: android-picture, path: /tmp/android.png, retention-days: 14 }
   iphone:
     needs: web
-    runs-on: macos-26  # GitHub is short of Macs in busy hours: run this between 00:00 and 06:00 UTC
+    runs-on: macos-26-intel  # GitHub is short of Macs, Arm ones most: run this between 00:00 and 06:00 UTC
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -79,7 +79,7 @@ jobs:
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
           xcrun simctl install "$ID" /tmp/build/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch --stdout=/tmp/app.log --stderr=/tmp/app.err "$ID" com.pistachiooutdoor.app
-          for n in 1 2 3; do sleep 45; xcrun simctl io "$ID" screenshot /tmp/iphone-$n.png; done
+          for n in 1 2 3; do sleep 90; xcrun simctl io "$ID" screenshot /tmp/iphone-$n.png; done
           cp /tmp/iphone-3.png /tmp/iphone.png
           xcrun simctl spawn "$ID" launchctl list | grep pistachiooutdoor
       - name: Show the app's messages
