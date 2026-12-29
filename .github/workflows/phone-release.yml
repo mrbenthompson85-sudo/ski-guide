@@ -22,7 +22,7 @@ env:
 jobs:
   iphone:
     if: inputs.phone == 'iphone'
-    runs-on: macos-latest
+    runs-on: macos-26-intel  # Arm Macs are rarely free at GitHub; run between 00:00 and 06:00 UTC
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
